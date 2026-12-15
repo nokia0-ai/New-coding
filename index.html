@@ -189,42 +189,118 @@ input {
   touch-action: none;
 }
 
-#mobileHelp {
+#mobileJoystick {
   display: none;
   position: absolute;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  left: max(14px, env(safe-area-inset-left));
-  width: 176px;
-  height: 176px;
+  left: max(18px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: 150px;
+  height: 150px;
   z-index: 4;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#joystickBase {
+  position: absolute;
+  inset: 9px;
+  border: 2px solid #aeb5ff99;
+  border-radius: 50%;
+  background: #11182799;
+  box-shadow: inset 0 0 20px #0006, 0 4px 12px #0006;
+}
+
+#joystickKnob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 58px;
+  height: 58px;
+  border: 2px solid #d5d9ff;
+  border-radius: 50%;
+  background: #5865f2dd;
+  box-shadow: 0 3px 10px #0008;
+  transform: translate(-50%, -50%);
   pointer-events: none;
 }
 
-.mobile-button {
-  pointer-events: auto;
+#chatToggle {
+  min-width: 44px;
+  padding: 10px 12px;
+}
+
+#chatPanel {
   position: absolute;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: #5865f2bb;
-  border: 2px solid #aeb5ff;
-  font-size: 22px;
-  touch-action: none;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
-  filter: drop-shadow(0 4px 8px #0008);
+  top: 72px;
+  right: max(12px, env(safe-area-inset-right));
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  width: min(320px, calc(100vw - 24px));
+  height: min(360px, calc(100% - 160px));
+  min-height: 180px;
+  padding: 12px;
+  border: 1px solid #39445e;
+  border-radius: 14px;
+  background: #191f30f2;
+  box-shadow: 0 12px 32px #0008;
 }
 
-.mobile-button:active,
-.mobile-button.pressed {
-  background: #7885ffff;
-  transform: scale(0.92);
+#chatPanel[hidden] {
+  display: none;
 }
 
-#up { top: 0; left: 60px; }
-#left { top: 60px; left: 0; }
-#down { top: 60px; left: 60px; }
-#right { top: 60px; left: 120px; }
+.chat-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+#chatMessages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 8px;
+  background: #111827;
+  overflow-wrap: anywhere;
+}
+
+.chat-message {
+  margin-bottom: 8px;
+  color: #e4e9f8;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.chat-message-name {
+  color: #aeb5ff;
+  font-weight: bold;
+}
+
+#chatForm {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+#chatInput {
+  min-width: 0;
+  padding: 10px;
+}
+
+#chatForm button {
+  flex: 0 0 auto;
+  padding: 10px 12px;
+}
+
+#chatStatus {
+  min-height: 16px;
+  margin-top: 4px;
+  color: #f2a6a6;
+  font-size: 11px;
+}
 
 #gameMessage {
   position: absolute;
@@ -241,7 +317,7 @@ input {
 /* RESPONSIVE */
 
 @media (pointer: coarse) {
-  #mobileHelp {
+  #mobileJoystick {
     display: block;
   }
 
@@ -252,26 +328,26 @@ input {
 }
 
 @media (pointer: coarse) and (max-height: 500px) {
-  #mobileHelp {
+  #mobileJoystick {
     bottom: max(8px, env(safe-area-inset-bottom));
-    left: max(8px, env(safe-area-inset-left));
-    width: 136px;
-    height: 136px;
+    left: max(10px, env(safe-area-inset-left));
+    width: 126px;
+    height: 126px;
   }
 
-  .mobile-button {
-    width: 44px;
-    height: 44px;
+  #joystickKnob {
+    width: 50px;
+    height: 50px;
   }
-
-  #up { top: 0; left: 46px; }
-  #left { top: 46px; left: 0; }
-  #down { top: 46px; left: 46px; }
-  #right { top: 46px; left: 92px; }
 
   #gameHUD {
     min-height: 48px;
     padding: 6px 10px;
+  }
+
+  #chatPanel {
+    top: 58px;
+    height: min(320px, calc(100% - 145px));
   }
 }
 </style>
@@ -362,6 +438,7 @@ input {
     <div class="hud-info" id="hudPlayers">Spieler: 1/8</div>
 
     <button class="secondary" onclick="leaveRoom()">Verlassen</button>
+    <button class="secondary" id="chatToggle" type="button" aria-label="Chat öffnen" aria-expanded="false" onclick="toggleChat()">Chat</button>
 
   </div>
 
@@ -369,12 +446,24 @@ input {
 
   <div id="gameMessage">Viel Spaß!</div>
 
-  <div id="mobileHelp">
-    <button class="mobile-button" id="up" aria-label="Nach oben">↑</button>
-    <button class="mobile-button" id="left" aria-label="Nach links">←</button>
-    <button class="mobile-button" id="down" aria-label="Nach unten">↓</button>
-    <button class="mobile-button" id="right" aria-label="Nach rechts">→</button>
+  <div id="mobileJoystick" aria-label="Bewegungsjoystick" role="group">
+    <div id="joystickBase">
+      <div id="joystickKnob"></div>
+    </div>
   </div>
+
+  <aside id="chatPanel" aria-label="Raumchat" hidden>
+    <div class="chat-heading">
+      <strong>Raumchat</strong>
+      <button class="secondary" type="button" aria-label="Chat schließen" onclick="toggleChat(false)">×</button>
+    </div>
+    <div id="chatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
+    <form id="chatForm">
+      <input id="chatInput" maxlength="240" autocomplete="off" placeholder="Nachricht schreiben..." aria-label="Chatnachricht">
+      <button type="submit">Senden</button>
+    </form>
+    <div id="chatStatus" aria-live="polite"></div>
+  </aside>
 
 </section>
 
@@ -577,6 +666,10 @@ async function joinRoom() {
 
 async function connectRoom(code) {
 
+  toggleChat(false);
+  document.getElementById("chatMessages").replaceChildren();
+  document.getElementById("chatStatus").textContent = "";
+
   if (Game.channel) {
     await supabaseClient.removeChannel(Game.channel);
     Game.channel = null;
@@ -642,6 +735,24 @@ async function connectRoom(code) {
         lastUpdate: Date.now()
       });
 
+    }
+  );
+
+  channel.on(
+    "broadcast",
+    { event: "chat" },
+    ({ payload }) => {
+      if (
+        !payload ||
+        payload.id === Game.player.id ||
+        typeof payload.name !== "string" ||
+        typeof payload.message !== "string"
+      ) return;
+
+      addChatMessage(
+        payload.name.slice(0, 16) || "Unbekannt",
+        payload.message.slice(0, 240)
+      );
     }
   );
 
@@ -853,6 +964,85 @@ function launchGame() {
 
 }
 
+function toggleChat(forceOpen) {
+
+  const panel = document.getElementById("chatPanel");
+  const isOpen = typeof forceOpen === "boolean" ? forceOpen : panel.hidden;
+
+  panel.hidden = !isOpen;
+  document.getElementById("chatToggle")
+    .setAttribute("aria-expanded", String(isOpen));
+
+  if (isOpen) {
+    document.getElementById("chatInput").focus();
+  }
+
+}
+
+function addChatMessage(name, message) {
+
+  if (!message.trim()) return;
+
+  const messages = document.getElementById("chatMessages");
+  const item = document.createElement("div");
+  item.className = "chat-message";
+
+  const sender = document.createElement("span");
+  sender.className = "chat-message-name";
+  sender.textContent = name;
+
+  item.append(sender, document.createTextNode(": " + message));
+  messages.appendChild(item);
+
+  while (messages.childElementCount > 60) {
+    messages.firstElementChild.remove();
+  }
+
+  messages.scrollTop = messages.scrollHeight;
+
+}
+
+async function sendChatMessage(event) {
+
+  event.preventDefault();
+
+  const input = document.getElementById("chatInput");
+  const message = input.value.trim().slice(0, 240);
+  const status = document.getElementById("chatStatus");
+
+  if (!message) return;
+  if (!Game.channel || !Game.connected) {
+    status.textContent = "Keine Verbindung zum Raum.";
+    return;
+  }
+
+  try {
+    const result = await Game.channel.send({
+      type: "broadcast",
+      event: "chat",
+      payload: {
+        id: Game.player.id,
+        name: Game.player.name.slice(0, 16),
+        message
+      }
+    });
+
+    if (result !== "ok") {
+      status.textContent = "Nachricht konnte nicht gesendet werden.";
+      return;
+    }
+
+    addChatMessage(Game.player.name.slice(0, 16), message);
+    input.value = "";
+    status.textContent = "";
+    input.focus();
+  } catch (error) {
+    console.error("Chat-Nachricht fehlgeschlagen:", error);
+    status.textContent = "Nachricht konnte nicht gesendet werden.";
+  }
+
+}
+
 
 /* ========================================
    10. CANVAS
@@ -885,6 +1075,17 @@ const keys = {};
 
 window.addEventListener("keydown", event => {
 
+  if (event.key === "Escape" && !document.getElementById("chatPanel").hidden) {
+    toggleChat(false);
+    return;
+  }
+
+  if (
+    event.target instanceof HTMLElement &&
+    (event.target.isContentEditable ||
+      ["INPUT", "TEXTAREA"].includes(event.target.tagName))
+  ) return;
+
   keys[event.key.toLowerCase()] = true;
 
   if ([
@@ -903,42 +1104,66 @@ window.addEventListener("keyup", event => {
   keys[event.key.toLowerCase()] = false;
 });
 
-const touchDirections = {
-  up: false,
-  down: false,
-  left: false,
-  right: false
-};
+const joystick = { x: 0, y: 0 };
+const joystickBase = document.getElementById("joystickBase");
+const joystickKnob = document.getElementById("joystickKnob");
+let joystickPointerId = null;
 
-["up", "down", "left", "right"].forEach(direction => {
+function updateJoystick(event) {
 
-  const button = document.getElementById(direction);
+  const rect = joystickBase.getBoundingClientRect();
+  const maxDistance = Math.max(
+    1,
+    rect.width / 2 - joystickKnob.offsetWidth / 2 - 5
+  );
+  let x = event.clientX - (rect.left + rect.width / 2);
+  let y = event.clientY - (rect.top + rect.height / 2);
+  const distance = Math.hypot(x, y);
 
-  button.addEventListener("pointerdown", event => {
-    event.preventDefault();
-    button.setPointerCapture?.(event.pointerId);
-    touchDirections[direction] = true;
-    button.classList.add("pressed");
+  if (distance > maxDistance) {
+    x = x / distance * maxDistance;
+    y = y / distance * maxDistance;
+  }
+
+  joystick.x = x / maxDistance;
+  joystick.y = y / maxDistance;
+  joystickKnob.style.transform =
+    `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+
+}
+
+function resetJoystick() {
+  joystickPointerId = null;
+  joystick.x = 0;
+  joystick.y = 0;
+  joystickKnob.style.transform = "translate(-50%, -50%)";
+}
+
+joystickBase.addEventListener("pointerdown", event => {
+  if (joystickPointerId !== null) return;
+  event.preventDefault();
+  joystickPointerId = event.pointerId;
+  joystickBase.setPointerCapture(event.pointerId);
+  updateJoystick(event);
+});
+
+joystickBase.addEventListener("pointermove", event => {
+  if (event.pointerId !== joystickPointerId) return;
+  event.preventDefault();
+  updateJoystick(event);
+});
+
+["pointerup", "pointercancel", "lostpointercapture"].forEach(eventName => {
+  joystickBase.addEventListener(eventName, event => {
+    if (event.pointerId === joystickPointerId) resetJoystick();
   });
-
-  const releaseDirection = () => {
-    touchDirections[direction] = false;
-    button.classList.remove("pressed");
-  };
-
-  button.addEventListener("pointerup", releaseDirection);
-  button.addEventListener("pointercancel", releaseDirection);
-  button.addEventListener("lostpointercapture", releaseDirection);
-
 });
 
 window.addEventListener("blur", () => {
-  Object.keys(touchDirections).forEach(direction => {
-    touchDirections[direction] = false;
+  resetJoystick();
+  Object.keys(keys).forEach(key => {
+    keys[key] = false;
   });
-
-  document.querySelectorAll(".mobile-button")
-    .forEach(button => button.classList.remove("pressed"));
 });
 
 
@@ -951,17 +1176,22 @@ function updateMovement(dt) {
   let dx = 0;
   let dy = 0;
 
-  if (keys["w"] || keys["arrowup"] || touchDirections.up) dy--;
-  if (keys["s"] || keys["arrowdown"] || touchDirections.down) dy++;
-  if (keys["a"] || keys["arrowleft"] || touchDirections.left) dx--;
-  if (keys["d"] || keys["arrowright"] || touchDirections.right) dx++;
+  if (keys["w"] || keys["arrowup"]) dy--;
+  if (keys["s"] || keys["arrowdown"]) dy++;
+  if (keys["a"] || keys["arrowleft"]) dx--;
+  if (keys["d"] || keys["arrowright"]) dx++;
+
+  dx += joystick.x;
+  dy += joystick.y;
 
   if (dx !== 0 || dy !== 0) {
 
     const length = Math.hypot(dx, dy);
 
-    dx /= length;
-    dy /= length;
+    if (length > 1) {
+      dx /= length;
+      dy /= length;
+    }
 
     Game.player.x += dx * CONFIG.PLAYER_SPEED * dt;
     Game.player.y += dy * CONFIG.PLAYER_SPEED * dt;
@@ -1287,14 +1517,14 @@ async function leaveRoom() {
   Game.running = false;
   Game.connected = false;
 
-  keys.w = false;
-  keys.a = false;
-  keys.s = false;
-  keys.d = false;
-
-  Object.keys(touchDirections).forEach(key => {
-    touchDirections[key] = false;
+  Object.keys(keys).forEach(key => {
+    keys[key] = false;
   });
+
+  resetJoystick();
+  toggleChat(false);
+  document.getElementById("chatMessages").replaceChildren();
+  document.getElementById("chatStatus").textContent = "";
 
   if (Game.channel) {
 
@@ -1321,6 +1551,9 @@ async function leaveRoom() {
 
 document.getElementById("playerName").value =
   "Spieler" + Math.floor(Math.random() * 9999);
+
+document.getElementById("chatForm")
+  .addEventListener("submit", sendChatMessage);
 
 console.log("FRIENDS ARENA 0.1 geladen");
 
