@@ -3,7 +3,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>FRIENDS ARENA 0.1</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -20,6 +20,7 @@ body {
   background: #10131d;
   color: white;
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 button, input {
@@ -191,23 +192,39 @@ input {
 #mobileHelp {
   display: none;
   position: absolute;
-  bottom: 20px;
-  left: 15px;
-  right: 15px;
-  justify-content: space-between;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: max(14px, env(safe-area-inset-left));
+  width: 176px;
+  height: 176px;
+  z-index: 4;
   pointer-events: none;
 }
 
 .mobile-button {
   pointer-events: auto;
-  width: 65px;
-  height: 65px;
+  position: absolute;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: #5865f2bb;
   border: 2px solid #aeb5ff;
-  font-size: 20px;
+  font-size: 22px;
   touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  filter: drop-shadow(0 4px 8px #0008);
 }
+
+.mobile-button:active,
+.mobile-button.pressed {
+  background: #7885ffff;
+  transform: scale(0.92);
+}
+
+#up { top: 0; left: 60px; }
+#left { top: 60px; left: 0; }
+#down { top: 60px; left: 60px; }
+#right { top: 60px; left: 120px; }
 
 #gameMessage {
   position: absolute;
@@ -225,7 +242,36 @@ input {
 
 @media (pointer: coarse) {
   #mobileHelp {
-    display: flex;
+    display: block;
+  }
+
+  button,
+  input {
+    min-height: 44px;
+  }
+}
+
+@media (pointer: coarse) and (max-height: 500px) {
+  #mobileHelp {
+    bottom: max(8px, env(safe-area-inset-bottom));
+    left: max(8px, env(safe-area-inset-left));
+    width: 136px;
+    height: 136px;
+  }
+
+  .mobile-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  #up { top: 0; left: 46px; }
+  #left { top: 46px; left: 0; }
+  #down { top: 46px; left: 46px; }
+  #right { top: 46px; left: 92px; }
+
+  #gameHUD {
+    min-height: 48px;
+    padding: 6px 10px;
   }
 }
 </style>
@@ -324,10 +370,10 @@ input {
   <div id="gameMessage">Viel Spaß!</div>
 
   <div id="mobileHelp">
-    <button class="mobile-button" id="up">↑</button>
-    <button class="mobile-button" id="left">←</button>
-    <button class="mobile-button" id="down">↓</button>
-    <button class="mobile-button" id="right">→</button>
+    <button class="mobile-button" id="up" aria-label="Nach oben">↑</button>
+    <button class="mobile-button" id="left" aria-label="Nach links">←</button>
+    <button class="mobile-button" id="down" aria-label="Nach unten">↓</button>
+    <button class="mobile-button" id="right" aria-label="Nach rechts">→</button>
   </div>
 
 </section>
@@ -870,21 +916,29 @@ const touchDirections = {
 
   button.addEventListener("pointerdown", event => {
     event.preventDefault();
+    button.setPointerCapture?.(event.pointerId);
     touchDirections[direction] = true;
+    button.classList.add("pressed");
   });
 
-  button.addEventListener("pointerup", () => {
+  const releaseDirection = () => {
+    touchDirections[direction] = false;
+    button.classList.remove("pressed");
+  };
+
+  button.addEventListener("pointerup", releaseDirection);
+  button.addEventListener("pointercancel", releaseDirection);
+  button.addEventListener("lostpointercapture", releaseDirection);
+
+});
+
+window.addEventListener("blur", () => {
+  Object.keys(touchDirections).forEach(direction => {
     touchDirections[direction] = false;
   });
 
-  button.addEventListener("pointerleave", () => {
-    touchDirections[direction] = false;
-  });
-
-  button.addEventListener("pointercancel", () => {
-    touchDirections[direction] = false;
-  });
-
+  document.querySelectorAll(".mobile-button")
+    .forEach(button => button.classList.remove("pressed"));
 });
 
 
